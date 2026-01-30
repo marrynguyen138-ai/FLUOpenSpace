@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OpenSpace – Thử thách 7 ngày Bùng nổ ý tưởng</title>
+
+  <style>
+    :root{
+      --bg1:#0ea5e9;--bg2:#a78bfa;--bg3:#34d399;--bg4:#f59e0b;
+      --card:#ffffffcc;--text:#0f172a;--muted:#475569;
+      --danger:#ef4444;--ok:#22c55e;--accent:#ff2d95;
+      --shadow:0 18px 50px rgba(0,0,0,.18);--radius:18px
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);
+      background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3),var(--bg4));
+      min-height:100vh}
+    .wrap{max-width:1180px;margin:0 auto;padding:24px}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+    .hd{padding:14px 16px;background:rgba(255,255,255,.6);display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .bd{padding:16px}
+
+    .btn{border:0;cursor:pointer;padding:10px 12px;border-radius:12px;font-weight:900;background:rgba(255,255,255,.75)}
+    .btn.primary{background:linear-gradient(135deg,#ff2d95,#7c3aed,#22c55e);color:#fff}
+    .btn.danger{background:rgba(239,68,68,.18);color:#7f1d1d}
+    .btn.ghost{background:rgba(255,255,255,.45)}
+    .btn.tab{background:rgba(255,255,255,.45)}
+    .btn.tab.active{background:rgba(255,255,255,.88);outline:2px solid rgba(255,45,149,.25)}
+
+    input,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(0,0,0,.15);font:inherit}
+    textarea{min-height:90px}
+    label{font-weight:900;font-size:13px}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .col{display:flex;flex-direction:column;gap:6px}
+    .screen{display:none}
+    .screen.show{display:block}
+
+    .note{background:rgba(2,132,199,.12);padding:10px 12px;border-radius:14px;border:1px solid rgba(2,132,199,.2)}
+    .note.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.2)}
+    .note.danger{background:rgba(239,68,68,.10);border-color:rgba(239,68,68,.18)}
+    .hint{color:rgba(15,23,42,.75);font-size:13px;line-height:1.35}
+
+    .timeline{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media(max-width:650px){.timeline{grid-template-columns:1fr}}
+
+    .day{padding:12px;border-radius:16px;background:rgba(255,255,255,.7);
+      border:1px solid rgba(0,0,0,.06);
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+      cursor:pointer;user-select:none;transition:transform .08s ease,opacity .08s ease}
+    .day:hover{transform:translateY(-2px)}
+    .day.locked{opacity:.45;cursor:not-allowed}
+    .day.done{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.25)}
+
+    .blink{width:10px;height:10px;border-radius:999px;background:var(--accent);
+      box-shadow:0 0 0 0 rgba(255,45,149,.55);animation:pulse 1.4s infinite;margin-right:8px}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,45,149,.55)}70%{box-shadow:0 0 0 12px rgba(255,45,149,0)}100%{box-shadow:0 0 0 0 rgba(255,45,149,0)}}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid rgba(0,0,0,.1);font-size:13px;vertical-align:top}
+    th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:rgba(15,23,42,.75)}
+
+    .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    @media(max-width:900px){.kpi{grid-template-columns:repeat(2,1fr)}}
+    .k{background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.06);border-radius:14px;padding:10px 12px}
+    .k small{display:block;color:rgba(15,23,42,.70);font-weight:900;font-size:11px;margin-bottom:3px}
+    .k b{font-size:18px}
+
+    .divider{height:1px;background:rgba(0,0,0,.08);margin:12px 0}
+
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,.55);display:none;align-items:center;justify-content:center;padding:16px}
+    .modal.open{display:flex}
+    .pane{width:min(920px,100%);background:rgba(255,255,255,.92);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.35)}
+
+    .grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+    @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+    .subcard{background:rgba(255,255,255,.66);border:1px solid rgba(0,0,0,.06);border-radius:16px;padding:12px}
+
+    .meGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+    @media(max-width:900px){.meGrid{grid-template-columns:repeat(2,1fr)}}
+    .meCard{background:rgba(255,255,255,.78);border:1px solid rgba(0,0,0,.06);border-radius:16px;padding:12px}
+    .meCard small{display:block;color:rgba(15,23,42,.7);font-weight:900;font-size:11px;margin-bottom:6px}
+    .meCard b{font-size:24px;line-height:1.05}
+    .meTop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+    .meTop .name{font-size:22px;font-weight:1000}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="screenLogin" class="screen show">
+    <div class="card">
+      <div class="hd"><b>Đăng nhập</b>
+        <button class="btn" id="btnGoAdmin">Admin</button>
+      </div>
+      <div class="bd">
+        <div class="grid2">
+          <div class="subcard">
+            <div class="note"><b>Ghi chú:</b> User AD (không có @vietinbank.vn).</div>
+            <div style="margin-top:12px">
+              <div class="col">
+                <label for="loginUser">User AD</label>
+                <input id="loginUser" placeholder="vd: nguyenvana" autocomplete="username" />
+              </div>
+              <div class="col" style="margin-top:10px">
+                <label for="loginPass">Mật khẩu</label>
+                <input id="loginPass" type="password" value="" autocomplete="current-password" />
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn primary" id="btnLogin">Bắt đầu hành trình</button>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div class="note">
+              <b>Hướng dẫn chơi nhanh:</b>
+              <ol style="margin:8px 0 0 18px">
+                <li>Mỗi ngày nhập kiến nghị theo 3 vùng: Vấn đề – Giải pháp – Lợi ích.</li>
+                <li>Mỗi kiến nghị được AI chấm điểm theo chất lượng giải pháp.</li>
+                <li>Kết thúc ngày để nhận sticker và mở ngày tiếp theo.</li>
+                <li>Xếp hạng theo điểm, nếu bằng điểm thì ai đạt sớm hơn xếp trên.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenHome" class="screen">
+    <div class="card">
+      <div class="hd"><b>Trang chủ • Hành trình 7 ngày</b>
+        <div class="row">
+          <button class="btn" id="btnLeaderboard">Xếp hạng</button>
+          <button class="btn" id="btnExportAll">Xuất dữ liệu</button>
+          <button class="btn danger" id="btnLogout">Đăng xuất</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div id="meBox"></div>
+        <div style="margin-top:12px" class="timeline" id="timeline"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenAdmin" class="screen">
+    <div class="card">
+      <div class="hd"><b>Admin</b>
+        <div class="row">
+          <button class="btn" id="btnBack">Quay lại</button>
+          <button class="btn danger" id="btnOpenReset">Reset game</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="note warn"><b>Admin Gate:</b> Nhập mật khẩu để vào màn hình thiết lập & dashboard.</div>
+        <div class="row" style="margin-top:10px">
+          <input id="adminPass" type="password" value="" placeholder="Nhập mật khẩu" style="max-width:280px" />
+          <button class="btn primary" id="btnAdminEnter">Vào Admin</button>
+        </div>
+
+        <div id="adminBody" style="display:none;margin-top:14px">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div class="row">
+              <button class="btn tab active" id="tabSetup">Thiết lập game</button>
+              <button class="btn tab" id="tabDashboard">Dashboard</button>
+            </div>
+            <div class="hint" id="adminXlsxHint"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div id="panelSetup">
+            <div class="note"><b>Thiết lập tài khoản:</b> Import file (Excel/CSV) hoặc dán danh sách (mỗi dòng 1 user).</div>
+
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="btnDownloadTemplate">Tải mẫu Excel/CSV</button>
+              <label class="btn ghost" style="cursor:pointer">
+                Import danh sách
+                <input id="fileImport" type="file" accept=".xlsx,.xls,.csv" style="display:none" />
+              </label>
+              <button class="btn" id="btnExportAccounts">Xuất danh sách tài khoản</button>
+              <button class="btn primary" id="btnExportIdeas">Tải sáng kiến (Excel)</button>
+            </div>
+
+            <div id="importConfirm" class="note" style="display:none;margin-top:12px"></div>
+
+            <div class="note" style="margin-top:12px">
+              <b>Liên kết Google Form / Kết quả (phương án thay thế):</b>
+              <div class="hint" style="margin-top:6px">Dán 2 đường link: (1) Link lưu kết quả (Google Form); (2) Link xem kết quả (Google Sheet/Report).</div>
+              <div class="row" style="margin-top:10px;align-items:flex-end">
+                <div class="col" style="flex:1;min-width:260px">
+                  <label for="ggFormLink">Link lưu kết quả (Google Form)</label>
+                  <input id="ggFormLink" placeholder="https://docs.google.com/forms/..." />
+                </div>
+                <div class="col" style="flex:1;min-width:260px">
+                  <label for="ggViewLink">Link xem kết quả (Google Sheet/Report)</label>
+                  <input id="ggViewLink" placeholder="https://docs.google.com/spreadsheets/..." />
+                </div>
+              </div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn primary" id="btnSaveGgLinks">Lưu liên kết</button>
+                <button class="btn" id="btnOpenGgForm">Mở Form</button>
+                <button class="btn" id="btnOpenGgView">Mở kết quả</button>
+              </div>
+            </div>
+
+            <div class="note" style="margin-top:12px">
+              <b>Import nhanh (mỗi dòng 1 user):</b>
+              <textarea id="bulkUserLines" placeholder="vd:\nnguyenvana\ntranthib\nleminh"></textarea>
+              <div class="row" style="margin-top:10px">
+                <button class="btn primary" id="btnImportUserLines">Import danh sách</button>
+                <button class="btn" id="btnClearUserLines">Xóa ô nhập</button>
+              </div>
+            </div>
+
+            <div class="note" style="margin-top:12px">
+              <b>Danh sách tài khoản hiện có:</b>
+              <div style="overflow:auto;margin-top:8px">
+                <table>
+                  <thead><tr><th>#</th><th>User</th><th>Điểm</th><th>Hoàn thành</th></tr></thead>
+                  <tbody id="adminUserList"></tbody>
+                </table>
+              </div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn" id="btnRefreshUsers">Làm mới danh sách</button>
+              </div>
+              <div class="hint" style="margin-top:8px">Ghi chú: Không hiển thị mật khẩu trên màn hình.</div>
+            </div>
+          </div>
+
+          <div id="panelDashboard" style="display:none">
+            <div class="kpi">
+              <div class="k"><small>Tổng người chơi</small><b id="kPlayers">0</b></div>
+              <div class="k"><small>Tổng đề xuất</small><b id="kIdeas">0</b></div>
+              <div class="k"><small>Người tham gia hôm nay</small><b id="kPlayersToday">0</b></div>
+              <div class="k"><small>Đề xuất hôm nay</small><b id="kIdeasToday">0</b></div>
+            </div>
+            <div class="divider"></div>
+            <div class="note">
+              <b>Bảng thứ hạng (Top 20):</b>
+              <div style="overflow:auto;margin-top:8px">
+                <table>
+                  <thead><tr><th>#</th><th>User</th><th>Điểm</th><th>Hoàn thành</th></tr></thead>
+                  <tbody id="dashRank"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal" id="modalDay">
+  <div class="pane">
+    <div class="hd"><b id="dayTitle">Ngày</b>
+      <button class="btn" id="btnCloseDay">Đóng</button>
+    </div>
+    <div class="bd">
+      <div class="note" id="dayHint"></div>
+
+      <div class="row" style="margin-top:12px">
+        <div class="col" style="flex:1;min-width:240px">
+          <label for="ideaProblem">Vấn đề tồn tại trong công việc</label>
+          <textarea id="ideaProblem"></textarea>
+        </div>
+        <div class="col" style="flex:1;min-width:240px">
+          <label for="ideaSolution">Kiến nghị/Giải pháp</label>
+          <textarea id="ideaSolution"></textarea>
+        </div>
+        <div class="col" style="flex:1;min-width:240px">
+          <label for="ideaBenefit">Lợi ích kỳ vọng</label>
+          <textarea id="ideaBenefit"></textarea>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="btnAddIdea">Lưu kiến nghị</button>
+        <button class="btn" id="btnFinishDay">Kết thúc ngày</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="note">
+        <b>Danh sách kiến nghị của ngày:</b>
+        <div style="overflow:auto;margin-top:8px">
+          <table>
+            <thead><tr><th>#</th><th>Vấn đề</th><th>Giải pháp</th><th>Lợi ích</th><th>Điểm</th></tr></thead>
+            <tbody id="dayIdeaList"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalReset">
+  <div class="pane">
+    <div class="hd"><b>Reset toàn bộ game</b>
+      <button class="btn" id="btnCloseReset">Đóng</button>
+    </div>
+    <div class="bd">
+      <div class="note danger"><b>Cảnh báo:</b> Reset sẽ xoá toàn bộ dữ liệu và danh sách người chơi.</div>
+      <div class="row" style="margin-top:12px">
+        <div class="col" style="flex:1;min-width:240px">
+          <label for="resetPass">Nhập mật khẩu admin để xác nhận</label>
+          <input id="resetPass" type="password" value="" placeholder="Nhập mật khẩu" />
+        </div>
+        <div class="col" style="min-width:180px">
+          <label>&nbsp;</label>
+          <button class="btn danger" id="btnConfirmReset">Reset ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  const LS='openspace_v2';
+  const DEFAULT_PASS='1234';
+  const ADMIN_PASS='Ab123456';
+  const STICKERS=['💡','🧠','🧩','🚀','🛠️','🌈','🏆'];
+
+  function $(id){return document.getElementById(id);}
+
+  let HAS_XLSX=false;
+  window.addEventListener('load',()=>{
+    HAS_XLSX = typeof window.XLSX !== 'undefined';
+    const hint=$('adminXlsxHint');
+    if(hint) hint.textContent = HAS_XLSX ? '' : 'Không tải được XLSX → vẫn export .xls và import CSV';
+  });
+
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }
+    catch(_){ return {}; }
+  }
+  function saveDB(){ localStorage.setItem(LS, JSON.stringify(DB)); }
+
+  let DB=load();
+  DB.users=DB.users||{};
+  DB.session=DB.session||{user:null};
+  DB.settings=DB.settings||{gg:{form:'',view:''}};
+
+  function show(sel){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+    const el=document.querySelector(sel);
+    if(el) el.classList.add('show');
+  }
+
+  function ensureUser(u,p){
+    if(!DB.users[u]){
+      DB.users[u]={user:u,pass:p||DEFAULT_PASS,score:0,stage:1,days:{},updatedAt:new Date().toISOString()};
+    }
+  }
+
+  function cur(){ return DB.session.user && DB.users[DB.session.user]; }
+
+  function recompute(u){
+    let total=0, completed=0, stage=1;
+    for(let d=1; d<=7; d++){
+      const dd=u.days[d]||{ideas:[],finished:false};
+      total += (dd.ideas||[]).reduce((s,it)=>s+(it.score||0),0);
+      if(dd.finished){ completed++; stage=d+1; }
+      else { stage=d; break; }
+    }
+    u.score=total;
+    u.stage=Math.min(7, stage);
+    u.completed=completed;
+  }
+
+  function leaderboard(){
+    const arr=Object.values(DB.users);
+    arr.forEach(recompute);
+    arr.sort((a,b)=> (b.score-a.score) || (new Date(a.updatedAt)-new Date(b.updatedAt)));
+    return arr;
+  }
+
+  function escapeHtml(s){
+    return String(s ?? '')
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'",'&#39;');
+  }
+
+  function renderMeBox(){
+    const u=cur();
+    if(!u) return;
+    const lb=leaderboard();
+    const rank=lb.findIndex(x=>x.user===u.user)+1;
+    $('meBox').innerHTML=
+      '<div class="note">'+
+      '<div class="meTop">'+
+      '<div class="name">'+escapeHtml(u.user)+'</div>'+ 
+      '<div class="hint">Xếp hạng theo điểm</div>'+ 
+      '</div>'+ 
+      '<div class="meGrid">'+
+      '<div class="meCard"><small>Thứ hạng</small><b>#'+rank+'</b></div>'+ 
+      '<div class="meCard"><small>Tổng điểm</small><b>'+u.score+'</b></div>'+ 
+      '<div class="meCard"><small>Hoàn thành</small><b>'+(u.completed||0)+'/7</b></div>'+ 
+      '<div class="meCard"><small>Chặng hiện tại</small><b>Ngày '+(u.stage||1)+'</b></div>'+ 
+      '</div></div>';
+  }
+
+  function renderTimeline(){
+    const u=cur();
+    if(!u) return;
+    recompute(u);
+    const tl=$('timeline');
+    tl.innerHTML='';
+    for(let d=1; d<=7; d++){
+      const dd=u.days[d]||{ideas:[],finished:false};
+      const unlocked=d<=u.stage;
+      const box=document.createElement('div');
+      box.className='day'+(dd.finished?' done':'')+(!unlocked?' locked':'');
+      box.innerHTML='<div>'+(unlocked?'<span class="blink"></span>':'')+'<b>Ngày '+d+'</b> • '+STICKERS[d-1]+'</div>'+
+                    '<div>'+(dd.finished?'Hoàn thành':'Vào chơi')+'</div>';
+      if(unlocked) box.addEventListener('click',()=>openDay(d));
+      tl.appendChild(box);
+    }
+  }
+
+  function renderHome(){ renderMeBox(); renderTimeline(); }
+
+  let ACTIVE_DAY=1;
+
+  function scoreIdea(p,s,b){
+    let score=30;
+    if((s||'').length>=80) score+=20;
+    if((b||'').length>=30) score+=10;
+    return Math.min(100, Math.max(10, score));
+  }
+
+  function renderDayIdeas(){
+    const u=cur();
+    const dd=u.days[ACTIVE_DAY]||{ideas:[]};
+    const tb=$('dayIdeaList');
+    tb.innerHTML='';
+    (dd.ideas||[]).forEach((it,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(i+1)+'</td><td>'+escapeHtml(it.p)+'</td><td>'+escapeHtml(it.s)+'</td><td>'+escapeHtml(it.b)+'</td><td>'+it.score+'</td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  function openDay(day){
+    const u=cur();
+    if(!u) return;
+    if(day>u.stage) return;
+    ACTIVE_DAY=day;
+    $('dayTitle').textContent='Ngày '+day;
+    $('dayHint').textContent='Nhập kiến nghị cho ngày '+day;
+    u.days[day]=u.days[day]||{ideas:[],finished:false};
+    renderDayIdeas();
+    $('modalDay').classList.add('open');
+  }
+
+  $('btnCloseDay').onclick=()=>$('modalDay').classList.remove('open');
+
+  $('btnAddIdea').onclick=()=>{
+    const u=cur();
+    const p=$('ideaProblem').value.trim();
+    const s=$('ideaSolution').value.trim();
+    const b=$('ideaBenefit').value.trim();
+    if(!p||!s||!b) return alert('Nhập đủ 3 vùng');
+    const dd=u.days[ACTIVE_DAY];
+    dd.ideas.push({p,s,b,score:scoreIdea(p,s,b)});
+    recompute(u);
+    u.updatedAt=new Date().toISOString();
+    saveDB();
+    $('ideaProblem').value='';$('ideaSolution').value='';$('ideaBenefit').value='';
+    renderDayIdeas();
+    renderHome();
+  };
+
+  $('btnFinishDay').onclick=()=>{
+    const u=cur();
+    const dd=u.days[ACTIVE_DAY];
+    if(!dd.ideas.length) return alert('Cần ít nhất 1 kiến nghị');
+    dd.finished=true;
+    if(u.stage===ACTIVE_DAY && ACTIVE_DAY<7) u.stage=ACTIVE_DAY+1;
+    u.updatedAt=new Date().toISOString();
+    saveDB();
+    $('modalDay').classList.remove('open');
+    renderHome();
+  };
+
+  // Admin
+  let adminAuthed=false;
+  $('btnGoAdmin').onclick=()=>show('#screenAdmin');
+  $('btnBack').onclick=()=>show('#screenLogin');
+
+  $('btnAdminEnter').onclick=()=>{
+    if($('adminPass').value.trim()!==ADMIN_PASS) return alert('Sai mật khẩu');
+    adminAuthed=true;
+    $('adminBody').style.display='block';
+    $('adminPass').value='';
+    renderAdminUserList();
+    renderDashboard();
+  };
+
+  $('tabSetup').onclick=()=>{
+    $('tabSetup').classList.add('active');
+    $('tabDashboard').classList.remove('active');
+    $('panelSetup').style.display='block';
+    $('panelDashboard').style.display='none';
+  };
+  $('tabDashboard').onclick=()=>{
+    $('tabDashboard').classList.add('active');
+    $('tabSetup').classList.remove('active');
+    $('panelDashboard').style.display='block';
+    $('panelSetup').style.display='none';
+    renderDashboard();
+  };
+
+  function renderAdminUserList(){
+    const tb=$('adminUserList');
+    const users=leaderboard();
+    tb.innerHTML='';
+    users.forEach((u,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(i+1)+'</td><td>'+escapeHtml(u.user)+'</td><td>'+u.score+'</td><td>'+(u.completed||0)+'/7</td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  $('btnRefreshUsers').onclick=()=>renderAdminUserList();
+
+  function downloadBlob(filename, blob){
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},2000);
+  }
+
+  $('btnExportAccounts').onclick=()=>{
+    const users=leaderboard();
+    const csv=['user'].concat(users.map(u=>u.user)).join('\n');
+    downloadBlob('accounts.csv', new Blob([csv],{type:'text/csv'}));
+  };
+
+  $('btnExportIdeas').onclick=()=>{
+    const users=leaderboard();
+    const rows=[];
+    users.forEach(u=>{
+      for(let d=1; d<=7; d++){
+        const dd=u.days[d]||{ideas:[]};
+        dd.ideas.forEach(it=>rows.push([u.user,'Day '+d,it.p,it.s,it.b,it.score]));
+      }
+    });
+    if(!rows.length) return alert('Chưa có sáng kiến');
+    const csv=['user,day,problem,solution,benefit,score']
+      .concat(rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')))
+      .join('\n');
+    downloadBlob('ideas.csv', new Blob([csv],{type:'text/csv'}));
+  };
+
+  $('btnDownloadTemplate').onclick=()=>{
+    const csv='user,pass\nnguyenvana,1234';
+    downloadBlob('template.csv', new Blob([csv],{type:'text/csv'}));
+  };
+
+  function importUsersFromLines(text){
+    const lines=String(text||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    let created=0;
+    lines.forEach(u=>{ if(!DB.users[u]){ ensureUser(u); created++; } });
+    saveDB();
+    return created;
+  }
+
+  $('btnImportUserLines').onclick=()=>{
+    if(!adminAuthed) return;
+    const c=importUsersFromLines($('bulkUserLines').value);
+    alert('Đã import: '+c+' user');
+    renderAdminUserList();
+    renderDashboard();
+  };
+
+  $('btnClearUserLines').onclick=()=>{ $('bulkUserLines').value=''; };
+
+  $('btnSaveGgLinks').onclick=()=>{
+    DB.settings.gg.form=$('ggFormLink').value.trim();
+    DB.settings.gg.view=$('ggViewLink').value.trim();
+    saveDB();
+    alert('Đã lưu link');
+  };
+  $('btnOpenGgForm').onclick=()=>{ if(DB.settings.gg.form) window.open(DB.settings.gg.form,'_blank'); };
+  $('btnOpenGgView').onclick=()=>{ if(DB.settings.gg.view) window.open(DB.settings.gg.view,'_blank'); };
+
+  // Reset
+  $('btnOpenReset').onclick=()=>{ if(adminAuthed) $('modalReset').classList.add('open'); };
+  $('btnCloseReset').onclick=()=>$('modalReset').classList.remove('open');
+  $('btnConfirmReset').onclick=()=>{
+    if($('resetPass').value.trim()!==ADMIN_PASS) return alert('Sai mật khẩu');
+    DB.users={}; DB.session.user=null; saveDB();
+    $('modalReset').classList.remove('open');
+    alert('Đã reset');
+    show('#screenLogin');
+  };
+
+  function renderDashboard(){
+    const users=leaderboard();
+    $('kPlayers').textContent=users.length;
+    let ideas=0;
+    users.forEach(u=>{ for(let d=1; d<=7; d++){ ideas+=(u.days[d]?.ideas||[]).length; } });
+    $('kIdeas').textContent=ideas;
+    $('kPlayersToday').textContent='-';
+    $('kIdeasToday').textContent='-';
+
+    const tb=$('dashRank');
+    tb.innerHTML='';
+    users.slice(0,20).forEach((u,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(i+1)+'</td><td>'+escapeHtml(u.user)+'</td><td>'+u.score+'</td><td>'+(u.completed||0)+'/7</td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  // Login
+  $('btnLogin').onclick=()=>{
+    const user=$('loginUser').value.trim();
+    const pass=$('loginPass').value.trim();
+    if(!user||!pass) return alert('Nhập user và mật khẩu');
+    if(!DB.users[user]) return alert('Tài khoản chưa tồn tại');
+    if(DB.users[user].pass!==pass) return alert('Sai mật khẩu');
+    DB.session.user=user; saveDB();
+    show('#screenHome');
+    renderHome();
+  };
+
+  $('btnLogout').onclick=()=>{ DB.session.user=null; saveDB(); show('#screenLogin'); };
+
+  $('btnLeaderboard').onclick=()=>{
+    const top=leaderboard().slice(0,10).map((u,i)=> (i+1)+'. '+u.user+' ('+u.score+'đ)').join('\n');
+    alert(top||'Chưa có');
+  };
+
+  $('btnExportAll').onclick=()=>{
+    downloadBlob('all.json', new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));
+  };
+
+  if(cur()){
+    show('#screenHome');
+    renderHome();
+  }
+
+})();
+</script>
+</body>
+</html>
